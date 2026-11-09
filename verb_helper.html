@@ -1770,6 +1770,10 @@ function setStatus(text, cls = '') {
   status.innerHTML = text;
 }
 
+function verbFromEn(enWord) {
+  return enMap.get(norm(enWord)) || null;
+}
+
 function updateFromVerb(entry, source) {
   currentVerb = entry;
   currentSource = source;
@@ -1803,9 +1807,15 @@ async function translateSlovakToEnglish(skText) {
     raw = raw.replace(/^to\s+/i, '').toLowerCase().split(/[,;\/]/)[0].trim();
     if (!raw) throw new Error('empty');
     enInput.value = raw;
-    const local = enMap.get(norm(raw));
-    if (local) updateFromVerb(local, 'local');
-    else updateFromVerb({ en: raw, past: regularPast(raw).whole, sk: [skText.trim()] }, 'online');
+    const verb = verbFromEn(raw);
+    if (verb) {
+      updateFromVerb(verb, 'local');
+    } else {
+      currentVerb = null;
+      renderConjugation();
+      renderIrregular();
+      setStatus(`🌐 <b>${skText.trim()}</b> → <b>${raw}</b> — slovo nie je v slovníku, časovanie nie je k dispozícii.`, 'online');
+    }
   } catch (e) {
     setStatus('⚠️ Online preklad zlyhal. Skús iné sloveso alebo zadaj angličtinu priamo.', 'err');
   }
@@ -1814,10 +1824,10 @@ async function translateSlovakToEnglish(skText) {
 async function translateEnglishToSlovak(enText) {
   const t = norm(enText);
   if (!t) return;
-  const hit = enMap.get(t);
-  if (hit) {
-    skInput.value = hit.sk[0];
-    updateFromVerb(hit, 'local');
+  const verb = verbFromEn(t);
+  if (verb) {
+    skInput.value = verb.sk[0];
+    updateFromVerb(verb, 'local');
     return;
   }
   setStatus('🌐 Hľadám online…', 'online');
@@ -1828,7 +1838,10 @@ async function translateEnglishToSlovak(enText) {
     raw = raw.split(/[,;\/]/)[0].trim();
     if (!raw) throw new Error('empty');
     skInput.value = raw;
-    updateFromVerb({ en: t, past: regularPast(t).whole, sk: [raw] }, 'online');
+    currentVerb = null;
+    renderConjugation();
+    renderIrregular();
+    setStatus(`🌐 <b>${enText.trim()}</b> → <b>${raw}</b> — slovo nie je v slovníku, časovanie nie je k dispozícii.`, 'online');
   } catch (e) {
     setStatus('⚠️ Online preklad zlyhal. Skús iné sloveso.', 'err');
   }
