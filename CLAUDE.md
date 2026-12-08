@@ -24,7 +24,7 @@ Each helper is a **single self-contained HTML file** — no framework, no bundle
 | `math_helper.html` | Addition/subtraction up to 20 (older style) |
 | `math_helper_100.html` | Addition/subtraction up to 100 |
 | `nasobilka_helper.html` | Multiplication tables 1–10 (multi-select + Mix) |
-| `delenie_helper.html` | Division tied to the times tables 1–10 (inverse of `nasobilka_helper.html`, exact/no remainders) |
+| `delenie_helper.html` | Division tied to the times tables 1–10, with an optional remainder mode |
 | `iy_helper.html` | Slovak i/y quiz (hard/soft/both consonants + selected words) |
 | `verb_helper.html` | English verb translator + conjugation grid + quiz |
 
@@ -124,7 +124,7 @@ All helpers share the same quiz structure:
 - **`checkQuiz()` / `checkAnswer()`** — validates input, marks ✅/❌, disables inputs.
 - **Ďalej** button is disabled until Skontrolovať or Neviem is triggered. Button order: Skontrolovať → Ďalej → Neviem → Koniec.
 - **Summary overlay** (`finishQuiz()` / `finishSession()`) shown when word-count limit is reached or user presses Koniec.
-- **Keyboard shortcuts** consistent across all helpers: `Enter` = check / next, `End` = finish, `Esc` = cancel quiz. Letter shortcuts (N/H/F) are not used — the user types answers, so letter keys must remain free.
+- **Keyboard shortcuts:** the four math helpers use `Enter` = check, `N` = next, `H` = help, and `F` = finish. Preserve this convention across the math modules; see [KEYBOARD_SHORTCUTS.md](KEYBOARD_SHORTCUTS.md). Text-answer quizzes keep their own controls (`Enter` = check / next, `End` = finish, `Esc` = cancel quiz where supported), leaving letter keys free for answers.
 
 ## Medal system
 
@@ -251,18 +251,26 @@ function toggleMix() { mixMode = !mixMode; updatePickerUI(); generate(); render(
 
 ## delenie_helper.html specifics
 
-Key variables: `dividend`, `divisor`, `quotient`. `correctAnswer = quotient`. `generate()` sets `divisor` from `selectedDivisors` (or random 1–10 in Mix), then `quotient = rand(1,10)`, `dividend = divisor * quotient` — always exact, no remainder.
+Key variables: `dividend`, `divisor`, `quotient`, `remainder`, and `remainderMode`. `correctAnswer = quotient`. In default exact mode, `generate()` chooses a divisor from `selectedDivisors` (or random 1–10 in Mix), a quotient 1–10, and sets `remainder = 0`, `dividend = divisor * quotient`.
 
-### Two deliberate division models — do not unify
+**Delenie so zvyškom:** `#remainder-mode` is a checkbox using the same `.method-toggle` / `.switch` / `.slider` styling as the counting-method toggle in `math_helper_100.html`. Its visible label is "Delenie so zvyškom". Enabling it generates a fresh question, preserves session scores, and displays a second numeric input (`#remainder-input`, labeled "Zvyšok"). This mode uses divisors 2–10, a nonzero remainder 1–(divisor−1), and a quotient 1–10 capped so the dividend stays below 100. Divisor 1 is disabled; enabling the mode removes it from the selection and selects 2 if needed. Both quotient and remainder must be correct: 2 points without help, 1 after only first-stage help, and 0 after the second stage reveals the answer. Blank/fractional values are rejected without consuming a try. `Enter` checks both fields, and `N/H/F` retain their shared math meanings.
 
-The two main visualizations intentionally show *different* meanings of ÷:
+Wrong questions store their `remainderMode`; retry restores the original mode, quotient, and remainder for each question, including mixed-mode sessions. The mode switch and divisor picker are disabled during retry and while the summary is open. A guarded `finishSession()` awards a medal once per session; its tracked retry timer is cleared when finishing, restarting, or starting another retry round.
+
+**Two-stage remainder help:** `hintStage` starts at 0 for each question. The first Pomoc click (or H) sets it to 1 and opens `#division-help` above the visualizations with guiding steps and blanks: find the largest multiple that fits, subtract, and check that the remainder is smaller than the divisor. A compact multiplication table lists the current divisor's multiples 1–10 without selecting the answer; the full table outlines the divisor's entire row. Neither quotient nor remainder is revealed. The second Pomoc/H press (also available through "Ukázať celý postup" in the panel) sets stage 2, reveals the worked steps, compares the next multiple, shows the result and multiplication check, and reveals the diagrams. Quotients are green and remainders orange. Both answer fields and any entered values stay editable until Kontrola. "Doplniť odpoveď" returns focus to the quotient field. A correct answer after only stage 1 earns 1 point; requesting stage 2 before checking makes the question worth 0 points. The help panel explains this before revealing. Neither stage enables Ďalej or consumes an attempt. Checking after stage 1 also reveals the worked explanation; `checkAnswer()` snapshots whether the answer was already revealed before this automatic display so the earned 1 point is preserved. Next, restart, mode changes, and retry questions reset the help panel. Exact mode keeps its existing one-click visualization help and assisted 1-point scoring.
+
+Correct answers submitted after reveal increment `scoreOkRevealed` and count as correct attempts, but add no points. HUD and summary correctness totals include this counter; wrong totals exclude it. The summary lists these answers separately under "Správnych po odhalení" with 0 points. `points = 2 * scoreOkFull + scoreOkWithHelp` remains the score and medal basis. Restart and retry reset all three correct-answer counters.
+
+### Forward groups and remainder
+
+Both main visualizations show `divisor` equal groups of `quotient` items. The number line builds the grouped total with forward additions, then adds any remainder separately.
 
 | Section | Model | Example 20 ÷ 4 |
 |---|---|---|
-| 📏 Číselná os | **Quotitive** — "how many jumps of 4 fit?" → count the arcs | 5 arcs of −4 → answer = 5 |
+| 📏 Číselná os | **Partitive** — build 4 equal groups of 5 → answer is each jump's size | 0 → 5 → 10 → 15 → 20: 4 arcs of +5 |
 | ⬛ Rozdeľovanie do skupín | **Partitive** — "share into 4 groups, how many each?" → answer is per-group size | 4 rows × 5 dots → answer = 5 |
 
-The grid draws `divisor` rows of `quotient` dots. The caption reads `"N skupín po M"` where N = divisor, M = quotient.
+The grid draws `divisor` rows of `quotient` dots. The caption reads `"N skupín po M"` where N = divisor, M = quotient. In remainder mode, leftover dots appear separately in orange. For 23 ÷ 4, the number line shows four +5 jumps from 0 to 20, then an orange +3 jump to 23. Only the four full groups have numbered badges; the remainder is separate. The caption connects this to `5 × 4 + 3 = 23`. Neither answer is revealed before checking or the second help stage (exact mode reveals its diagrams on the first help click).
 
 ### Number line CSS classes
 
@@ -270,13 +278,14 @@ The grid draws `divisor` rows of `quotient` dots. The caption reads `"N skupín 
 |---|---|
 | `.nl-line` | The horizontal axis bar |
 | `.nl-tick` | Faint scale tick (no label) |
-| `.nl-pt` | Coloured dot at each landing point (start blue, end green, intermediate lavender) |
+| `.nl-pt` | Coloured dot at each landing point (0 blue, grouped total green, intermediate lavender, remainder endpoint orange) |
 | `.nl-ptlabel` | Running value shown below each landing dot |
-| `.nl-arc` | Dashed semicircle for each backward jump |
-| `.nl-jump-num` | Circular lavender badge with jump counter (1, 2, 3…) above each arc |
-| `.nl-sub` | "−divisor" pill tag inside each arc |
+| `.nl-arc` | Dashed semicircle for a forward jump; `.nl-group-arc` marks full groups, `.nl-remainder-arc` marks the remainder |
+| `.nl-jump-num` | Circular lavender badge with group counter (1, 2, 3…) above each full-group arc |
+| `.nl-sub` | "+quotient" pill inside each group arc; `.nl-remainder-sub` shows "+remainder" above the orange remainder arc |
+| `.nl-remainder` | Orange interval from the grouped total to the dividend |
 
-Before reveal: only start and 0 dots shown, with a hint prompt. On reveal: all landing points + numbered arcs.
+Before reveal: only 0 and dividend dots appear, with a grouping prompt that does not disclose the quotient. On reveal: ascending group totals, numbered positive jumps, and any separate remainder jump. The unrevealed line has a fixed 440px minimum width; the revealed line can grow within its horizontal scroll wrapper to keep small-group badges legible. Nearby grouped-total and dividend labels are staggered when the remainder is small.
 
 ### `skPlural` helper
 
@@ -284,13 +293,13 @@ Before reveal: only start and 0 dots shown, with a hint prompt. On reveal: all l
 function skPlural(n, one, few, many) {
   return n === 1 ? one : (n >= 2 && n <= 4) ? few : many;
 }
-// e.g. skPlural(quotient, 'skok', 'skoky', 'skokov')
+// e.g. skPlural(divisor, 'skok', 'skoky', 'skokov')
 //      skPlural(divisor,  'skupina', 'skupiny', 'skupín')
 ```
 
 ### Fact family (`#fact-family`)
 
-Shows four linked facts: `divisor × quotient = dividend`, `quotient × divisor = dividend`, `dividend ÷ divisor = quotient`, `dividend ÷ quotient = divisor`. Quotient cells show `?` until reveal. CSS classes: `.ff-dividend` (blue), `.ff-divisor` (pink), `.ff-quotient` (green).
+Exact mode shows four linked facts: `divisor × quotient = dividend`, `quotient × divisor = dividend`, `dividend ÷ divisor = quotient`, `dividend ÷ quotient = divisor`. Quotient cells show `?` until reveal. CSS classes: `.ff-dividend` (blue), `.ff-divisor` (pink), `.ff-quotient` (green). Remainder mode instead shows `divisor × quotient + remainder = dividend`, its commuted multiplication, `dividend − remainder = divisor × quotient`, and division with its remainder. Both unknowns show `?` until reveal; `.ff-remainder` is orange. The multiplication table highlights `divisor × quotient` and explains adding the remainder in `#theory-caption`.
 
 ## iy_helper.html specifics
 

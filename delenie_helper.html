@@ -7,7 +7,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Delenie 1–10 (malá násobilka) – Pomocníci</title>
-<meta name="description" content="Precvič si delenie ako opak násobilky – s číselnou osou, rozdeľovaním do skupín a kvízom. Bez zvyškov, 1 až 10." />
+<meta name="description" content="Precvič si delenie bez zvyšku aj so zvyškom – s číselnou osou, rozdeľovaním do skupín a kvízom. Delitele 1 až 10." />
 <link rel="canonical" href="https://pomocnici.com/delenie_helper.html" />
 <meta name="theme-color" content="#7c6cf2" />
 <link rel="icon" type="image/png" href="favicon.png" />
@@ -17,12 +17,12 @@
 <meta property="og:site_name" content="Pomocníci" />
 <meta property="og:locale" content="sk_SK" />
 <meta property="og:title" content="Delenie 1–10 (malá násobilka) – Pomocníci" />
-<meta property="og:description" content="Precvič si delenie ako opak násobilky – s číselnou osou, rozdeľovaním do skupín a kvízom. Bez zvyškov, 1 až 10." />
+<meta property="og:description" content="Precvič si delenie bez zvyšku aj so zvyškom – s číselnou osou, rozdeľovaním do skupín a kvízom. Delitele 1 až 10." />
 <meta property="og:url" content="https://pomocnici.com/delenie_helper.html" />
 <meta property="og:image" content="https://pomocnici.com/og_image.jpg" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="Delenie 1–10 (malá násobilka) – Pomocníci" />
-<meta name="twitter:description" content="Precvič si delenie ako opak násobilky – s číselnou osou, rozdeľovaním do skupín a kvízom. Bez zvyškov, 1 až 10." />
+<meta name="twitter:description" content="Precvič si delenie bez zvyšku aj so zvyškom – s číselnou osou, rozdeľovaním do skupín a kvízom. Delitele 1 až 10." />
 <meta name="twitter:image" content="https://pomocnici.com/og_image.jpg" />
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -113,9 +113,24 @@ h1 .h1-grad {
 .tbl-btn:hover { border-color: #c8c0f8; color: #7c6cf2; }
 .tbl-btn.active { border-color: #7c6cf2; background: #ece9ff; color: #7c6cf2; }
 
+/* Same checkbox switch style as math_helper_100.html */
+.method-toggle { display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 16px; }
+.mt-label { font-weight: 700; color: #9a9cb3; font-size: 1rem; transition: color 0.15s; cursor: pointer; user-select: none; }
+.mt-label.active { color: #7c6cf2; }
+.switch { position: relative; display: inline-block; width: 54px; height: 30px; flex: none; }
+.switch input { opacity: 0; width: 0; height: 0; }
+.switch .slider { position: absolute; cursor: pointer; inset: 0; background: #cfd2e6; border-radius: 30px; transition: 0.2s; }
+.switch .slider::before { content: ''; position: absolute; height: 24px; width: 24px; left: 3px; top: 3px; background: #fff; border-radius: 50%; transition: 0.2s; box-shadow: 0 1px 3px rgba(0,0,0,.25); }
+.switch input:checked + .slider { background: #7c6cf2; }
+.switch input:checked + .slider::before { transform: translateX(24px); }
+.switch input:focus-visible + .slider { outline: 3px solid #7c6cf2; outline-offset: 3px; }
+.switch input:disabled + .slider { opacity: .45; cursor: not-allowed; }
+.method-toggle.disabled .mt-label { cursor: default; }
+.mode-note { text-align: center; color: #6c6e89; font-size: .85rem; margin-bottom: 16px; }
+
 /* Problem */
 .problem {
-  display: flex; align-items: center; justify-content: center;
+  display: flex; align-items: center; justify-content: center; flex-wrap: wrap;
   gap: 16px; font-size: 3.2rem; font-weight: bold; color: #333; margin-bottom: 20px;
 }
 .problem .num1 { color: #4a90d9; }
@@ -123,13 +138,16 @@ h1 .h1-grad {
 .problem .num2 { color: #ff7aa8; }
 .problem .eq   { color: #aaa; }
 
-#answer-input {
+#answer-input, #remainder-input {
   width: 120px; font-size: 2.8rem; font-family: inherit; text-align: center;
   border: 4px solid #ddd; border-radius: 14px; outline: none; transition: border-color 0.2s, box-shadow 0.2s;
 }
-#answer-input:focus   { border-color: #7c6cf2; box-shadow: 0 0 0 4px #ece9ff; }
-#answer-input.correct { border-color: #4caf50; background: #f0fff4; }
-#answer-input.wrong   { border-color: #f44336; background: #fff0f0; }
+#answer-input:focus, #remainder-input:focus { border-color: #7c6cf2; box-shadow: 0 0 0 4px #ece9ff; }
+#answer-input.correct, #remainder-input.correct { border-color: #4caf50; background: #f0fff4; }
+#answer-input.wrong, #remainder-input.wrong { border-color: #f44336; background: #fff0f0; }
+.problem.with-remainder #answer-input, #remainder-input { width: 92px; }
+.remainder-answer { display: flex; align-items: center; gap: 8px; font-size: 1rem; color: #f07d3a; }
+.remainder-answer[hidden] { display: none; }
 
 .feedback { text-align: center; font-size: 1.4rem; min-height: 2rem; margin-top: 10px; }
 .feedback.ok  { color: #4caf50; }
@@ -149,6 +167,31 @@ button:disabled { opacity: 0.4; cursor: not-allowed; box-shadow: none; transform
 #btn-next   { background: linear-gradient(135deg, #4cc38a, #5bb6e0); color: white; }
 #btn-finish { background: #c0c0d0; color: white; }
 button small { opacity: 0.7; font-size: 0.7em; margin-left: 4px; }
+
+/* Two-stage remainder help */
+.division-help[hidden] { display: none; }
+.division-help { border: 2px solid #ece9ff; scroll-margin-top: 16px; }
+.division-help h2 { font-size: 1.25rem; color: #7c6cf2; margin-bottom: 18px; }
+.help-steps { padding-left: 24px; display: flex; flex-direction: column; gap: 16px; color: #2b2b3f; }
+.help-steps li::marker { color: #7c6cf2; font-weight: 700; }
+.help-steps h3 { font-size: 1rem; line-height: 1.5; }
+.help-steps p { font-size: .95rem; line-height: 1.5; margin-top: 4px; }
+.help-steps .help-equation { font-size: 1.2rem; font-weight: 700; }
+.help-blank { display: inline-block; min-width: 30px; text-align: center; border: 2px dashed #c8c0f8; border-radius: 6px; color: #7c6cf2; background: #f8f8fe; }
+.help-quotient { color: #4cc38a; }
+.help-remainder { color: #f07d3a; }
+.help-result { background: #f8f8fe; border-radius: 12px; padding: 12px 16px; margin-top: 18px; line-height: 1.6; color: #2b2b3f; }
+.help-table-title { font-size: 1rem; color: #6c6e89; margin: 18px 0 8px; }
+.help-table { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.help-table-cell { background: #f8f8fe; border: 2px solid #e7e9f4; border-radius: 10px; padding: 6px 2px; text-align: center; color: #6c6e89; }
+.help-table-cell span { display: block; font-size: .75rem; }
+.help-table-cell strong { display: block; color: #2b2b3f; margin-top: 3px; }
+.help-table-cell.active { border-color: #4cc38a; background: #f0fff4; }
+.help-table-cell.active strong { color: #4cc38a; }
+.help-action { text-align: center; margin-top: 18px; }
+.help-action p { color: #6c6e89; font-size: .9rem; line-height: 1.5; margin-bottom: 12px; }
+.help-action button { background: linear-gradient(135deg, #ffb86b, #ff7aa8); color: #fff; }
+.tg-guide-row { outline: 2px solid #7c6cf2; outline-offset: -2px; }
 
 /* Matica bodiek / rozdeľovanie */
 .dot-matrix {
@@ -172,6 +215,7 @@ button small { opacity: 0.7; font-size: 0.7em; margin-left: 4px; }
 }
 .dot-res { font-weight: 700; color: #7c6cf2; font-size: 1.05rem; }
 .dot-eq  { font-size: 1.9rem; font-weight: 700; color: #bbb; align-self: center; }
+.remainder-dots { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; color: #f07d3a; font-size: .95rem; font-weight: 700; }
 
 /* Rodina príkladov (fact family) */
 .ff-list { display: flex; flex-direction: column; gap: 10px; align-items: center; }
@@ -180,8 +224,10 @@ button small { opacity: 0.7; font-size: 0.7em; margin-left: 4px; }
 .ff-dividend { color: #4a90d9; }
 .ff-divisor  { color: #ff7aa8; }
 .ff-quotient { color: #4cc38a; }
+.ff-remainder { color: #f07d3a; }
+.ff-note { font-size: .85rem; color: #6c6e89; }
 
-/* Number line — backward jumps */
+/* Number line — forward groups, then remainder */
 .numberline-wrap { overflow-x: auto; padding: 10px 0; }
 .numberline { position: relative; height: 164px; min-width: 440px; }
 .nl-line  { position: absolute; bottom: 58px; left: 10px; right: 10px; height: 4px; background: #bbb; border-radius: 2px; }
@@ -205,6 +251,7 @@ button small { opacity: 0.7; font-size: 0.7em; margin-left: 4px; }
 }
 .nl-arc { position: absolute; border-top: 3px dashed; border-radius: 50%; pointer-events: none; }
 .nl-caption { text-align: center; font-weight: 700; color: #7c6cf2; min-height: 1.4em; margin-top: 6px; }
+.nl-remainder { position: absolute; bottom: 57px; height: 6px; background: #f07d3a; border-radius: 3px; }
 
 /* Theory: full table */
 .tg-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
@@ -266,6 +313,8 @@ button small { opacity: 0.7; font-size: 0.7em; margin-left: 4px; }
 #summary-box {
   background: white; border-radius: 24px; padding: 40px 48px;
   max-width: 420px; width: 90%; text-align: center;
+  max-height: calc(100vh - 32px); overflow-y: auto;
+  max-height: calc(100dvh - 32px);
   box-shadow: 0 12px 40px rgba(0,0,0,0.22); animation: pop 0.35s ease;
 }
 #summary-box h2 {
@@ -344,6 +393,10 @@ button small { opacity: 0.7; font-size: 0.7em; margin-left: 4px; }
   .score-box:nth-child(n+3) { order: -1; }
   .problem { flex-wrap: wrap; gap: 10px; font-size: 2.4rem; }
   #answer-input { width: 84px; font-size: 2.1rem; }
+  .problem.with-remainder #answer-input, #remainder-input { width: 76px; font-size: 2.1rem; }
+  .method-toggle { gap: 10px; }
+  .mt-label { font-size: .85rem; }
+  .ff-row { gap: 7px; font-size: 1.2rem; }
   .tbl-btn { padding: 10px 18px; }
 }
 </style>
@@ -374,13 +427,25 @@ button small { opacity: 0.7; font-size: 0.7em; margin-left: 4px; }
 
 <!-- Problem card -->
 <div class="card">
+  <div class="method-toggle" id="remainder-toggle">
+    <label class="switch">
+      <input type="checkbox" id="remainder-mode" onchange="onRemainderModeChanged()" aria-labelledby="remainder-mode-label" aria-describedby="remainder-note">
+      <span class="slider"></span>
+    </label>
+    <label class="mt-label" id="remainder-mode-label" for="remainder-mode">Delenie so zvyškom</label>
+  </div>
+  <div class="mode-note" id="remainder-note" hidden>Doplň výsledok aj zvyšok. Zvyšok je vždy menší ako deliteľ.</div>
   <div class="table-picker" id="table-picker"></div>
-  <div class="problem" style="margin-top:20px">
+  <div class="problem" id="problem" style="margin-top:20px">
     <span class="num1" id="p-num1">56</span>
     <span class="op">÷</span>
     <span class="num2" id="p-num2">8</span>
     <span class="eq">=</span>
-    <input type="number" id="answer-input" min="1" max="10" placeholder="?" autocomplete="off">
+    <input type="number" id="answer-input" min="1" max="10" step="1" inputmode="numeric" placeholder="?" autocomplete="off" aria-label="Výsledok">
+    <label class="remainder-answer" id="remainder-answer" hidden>
+      <span>Zvyšok</span>
+      <input type="number" id="remainder-input" min="0" max="9" step="1" inputmode="numeric" placeholder="?" autocomplete="off">
+    </label>
   </div>
   <div class="feedback" id="feedback"></div>
   <div class="btn-row">
@@ -391,9 +456,15 @@ button small { opacity: 0.7; font-size: 0.7em; margin-left: 4px; }
   </div>
 </div>
 
-<!-- Číselná os — skoky späť -->
+<!-- Návod na delenie so zvyškom -->
+<section class="card division-help" id="division-help" hidden aria-labelledby="division-help-title">
+  <h2 id="division-help-title">💡 Ako deliť so zvyškom</h2>
+  <div id="division-help-content" aria-live="polite"></div>
+</section>
+
+<!-- Číselná os — skoky vpred -->
 <div class="card">
-  <div class="section-title">📏 Číselná os — skoky späť</div>
+  <div class="section-title">📏 Číselná os — skoky vpred</div>
   <div class="numberline-wrap">
     <div class="numberline" id="numberline"></div>
   </div>
@@ -416,6 +487,7 @@ button small { opacity: 0.7; font-size: 0.7em; margin-left: 4px; }
 <div class="card">
   <div class="section-title">📖 Tabuľka násobilky</div>
   <div class="tg-scroll"><div class="theory-grid" id="theory-grid"></div></div>
+  <div class="nl-caption" id="theory-caption"></div>
 </div>
 
 <!-- Tips -->
@@ -432,6 +504,7 @@ button small { opacity: 0.7; font-size: 0.7em; margin-left: 4px; }
     <div class="sum-row"><span class="sum-lbl">Riešených príkladov</span><span class="sum-count" id="sum-tries">0</span><span class="sum-pts">—</span></div>
     <div class="sum-row"><span class="sum-lbl">Správnych odpovedí</span><span class="sum-count" id="sum-ok">0</span><span class="sum-pts" id="sum-ok-pts">0</span></div>
     <div class="sum-row"><span class="sum-lbl">Správnych odpovedí s&nbsp;pomocou</span><span class="sum-count" id="sum-hint-ok">0</span><span class="sum-pts" id="sum-hint-pts">0</span></div>
+    <div class="sum-row" id="sum-revealed-row" style="display:none"><span class="sum-lbl">Správnych po odhalení</span><span class="sum-count" id="sum-revealed">0</span><span class="sum-pts">0</span></div>
     <div class="sum-row"><span class="sum-lbl">Chybných pokusov</span><span class="sum-count" id="sum-wrong">0</span><span class="sum-pts">0</span></div>
     <div class="sum-row sum-total"><span class="sum-lbl">Skóre spolu</span><span class="sum-count"></span><span class="sum-pts" id="sum-points">0</span></div>
     <div class="sum-row"><span class="sum-lbl">Úspešnosť</span><span class="sum-count" id="sum-pct">—</span><span class="sum-pts"></span></div>
@@ -500,17 +573,26 @@ function resetMedalsConfirm(){
   // ── State ────────────────────────────────────────────────────────────────
   let selectedDivisors = new Set([1]);   // which divisors are being practiced (multi-select)
   let mixMode = false;                   // when on, picks from all 1–10; individual buttons disabled
-  let dividend, divisor, quotient;       // problem: dividend ÷ divisor = quotient (the answer)
+  let dividend, divisor, quotient, remainder;
+  let remainderMode = false;
   let correctAnswer;
-  let scoreOkFull = 0, scoreOkWithHelp = 0, scoreTries = 0;
+  let scoreOkFull = 0, scoreOkWithHelp = 0, scoreOkRevealed = 0, scoreTries = 0;
   let answered = false, hintUsed = false;
+  let hintStage = 0;
   let wrongProblems = [], retryQueue = [], inRetry = false;
+  let sessionFinished = false, retryFinishTimer = null;
 
   const CHIP_COLORS = ['#4a90d9','#7c6cf2','#ff7aa8','#4cc38a','#f9a825','#e0497a','#5bb6e0','#9c27b0','#00838f','#ff7043'];
 
   // Slovak count declension: 1 → one, 2–4 → few, 0/5+ → many
   function skPlural(n, one, few, many) {
     return n === 1 ? one : (n >= 2 && n <= 4) ? few : many;
+  }
+
+  function solutionText(reveal) {
+    const answer = reveal ? quotient : '?';
+    const suffix = remainderMode ? ' (zvyšok ' + (reveal ? remainder : '?') + ')' : '';
+    return dividend + ' ÷ ' + divisor + ' = ' + answer + suffix;
   }
 
   // ── Table value colors for theory grid (rainbow diagonal) ───────────────
@@ -545,14 +627,41 @@ function resetMedalsConfirm(){
   function updatePickerUI() {
     document.querySelectorAll('.tbl-btn[data-divisor]').forEach(b => {
       const i = parseInt(b.dataset.divisor);
-      b.disabled = mixMode;                                    // Mix disables individual choices
-      b.classList.toggle('active', !mixMode && selectedDivisors.has(i));
+      b.disabled = mixMode || inRetry || sessionFinished || (remainderMode && i === 1);
+      b.title = remainderMode && i === 1 ? 'Pri delení jednotkou zvyšok nevzniká.' : '';
+      b.classList.toggle('active', !mixMode && selectedDivisors.has(i) && !(remainderMode && i === 1));
     });
     document.getElementById('mix-btn').classList.toggle('active', mixMode);
+    document.getElementById('mix-btn').disabled = inRetry || sessionFinished;
+  }
+
+  function ensureDivisorSelection() {
+    if (remainderMode) selectedDivisors.delete(1);
+    if (selectedDivisors.size === 0) selectedDivisors.add(remainderMode ? 2 : 1);
+  }
+
+  function applyRemainderMode() {
+    ensureDivisorSelection();
+    const toggle = document.getElementById('remainder-mode');
+    toggle.checked = remainderMode;
+    toggle.disabled = inRetry || sessionFinished;
+    document.getElementById('remainder-toggle').classList.toggle('disabled', toggle.disabled);
+    document.getElementById('remainder-mode-label').classList.toggle('active', remainderMode);
+    document.getElementById('remainder-note').hidden = !remainderMode;
+    document.getElementById('remainder-answer').hidden = !remainderMode;
+    document.getElementById('problem').classList.toggle('with-remainder', remainderMode);
+    document.getElementById('remainder-input').max = divisor - 1;
+    updatePickerUI();
+  }
+
+  function onRemainderModeChanged() {
+    if (inRetry || sessionFinished) { applyRemainderMode(); return; }
+    remainderMode = document.getElementById('remainder-mode').checked;
+    generate(); render();
   }
 
   function toggleDivisor(i) {
-    if (mixMode) return;                          // ignored while Mix is active
+    if (mixMode || inRetry || sessionFinished || (remainderMode && i === 1)) return;
     if (selectedDivisors.has(i)) {
       if (selectedDivisors.size === 1) return;    // keep at least one selected
       selectedDivisors.delete(i);
@@ -564,6 +673,7 @@ function resetMedalsConfirm(){
   }
 
   function toggleMix() {
+    if (inRetry || sessionFinished) return;
     mixMode = !mixMode;
     updatePickerUI();
     if (!inRetry) { generate(); render(); }
@@ -571,25 +681,36 @@ function resetMedalsConfirm(){
 
   // ── Generate / Render ─────────────────────────────────────────────────────
   function generate() {
+    ensureDivisorSelection();
     if (mixMode) {
-      divisor = Math.floor(Math.random() * 10) + 1;
+      divisor = remainderMode ? Math.floor(Math.random() * 9) + 2 : Math.floor(Math.random() * 10) + 1;
     } else {
       const arr = [...selectedDivisors];
       divisor = arr[Math.floor(Math.random() * arr.length)];
     }
-    quotient = Math.floor(Math.random() * 10) + 1;   // answer, 1–10
-    dividend = divisor * quotient;                   // exact — no remainder
+    remainder = remainderMode ? Math.floor(Math.random() * (divisor - 1)) + 1 : 0;
+    const maxQuotient = remainderMode ? Math.min(10, Math.floor((100 - remainder) / divisor)) : 10;
+    quotient = Math.floor(Math.random() * maxQuotient) + 1;
+    dividend = divisor * quotient + remainder;
     correctAnswer = quotient;
   }
 
   function render() {
+    applyRemainderMode();
     document.getElementById('p-num1').textContent = dividend;
     document.getElementById('p-num2').textContent = divisor;
     const inp = document.getElementById('answer-input');
     inp.value = ''; inp.className = ''; inp.disabled = false;
+    const remInp = document.getElementById('remainder-input');
+    remInp.value = ''; remInp.className = ''; remInp.disabled = !remainderMode;
     document.getElementById('feedback').textContent = '';
     document.getElementById('feedback').className = 'feedback';
     answered = false; hintUsed = false;
+    hintStage = 0;
+    document.getElementById('division-help').hidden = true;
+    document.getElementById('division-help-content').innerHTML = '';
+    document.getElementById('btn-hint').disabled = false;
+    document.getElementById('btn-hint').title = '';
     document.getElementById('btn-next').disabled = true;
     renderNumberLine(false);
     renderShareGroups(false);
@@ -600,35 +721,54 @@ function resetMedalsConfirm(){
 
   // ── Answer logic ───────────────────────────────────────────────────────────
   function checkAnswer() {
-    if (answered) return;
+    if (answered || sessionFinished) return;
     const inp = document.getElementById('answer-input');
-    const val = parseInt(inp.value);
+    const val = inp.valueAsNumber;
+    const remInp = document.getElementById('remainder-input');
+    const remVal = remainderMode ? remInp.valueAsNumber : 0;
     const fb  = document.getElementById('feedback');
-    if (isNaN(val)) { fb.textContent = 'Najprv napíš číslo! 😊'; fb.className = 'feedback'; return; }
+    if (isNaN(val)) { fb.textContent = 'Najprv napíš číslo! 😊'; fb.className = 'feedback'; inp.focus(); return; }
+    if (!Number.isInteger(val)) { fb.textContent = 'Napíš celé číslo! 😊'; fb.className = 'feedback'; inp.focus(); return; }
+    if (remainderMode && !Number.isInteger(remVal)) {
+      fb.textContent = 'Napíš aj zvyšok ako celé číslo! 😊'; fb.className = 'feedback'; remInp.focus(); return;
+    }
+    // Capture help use before checking reveals the worked explanation.
+    const answerRevealed = remainderMode && hintStage === 2;
     answered = true;
     scoreTries++;
     inp.disabled = true;
+    remInp.disabled = true;
     document.getElementById('btn-next').disabled = false;
     renderNumberLine(true); renderShareGroups(true); renderFactFamily(true); renderTheoryGrid(true);
-    if (val === correctAnswer) {
-      inp.className = 'correct';
-      if (hintUsed) { scoreOkWithHelp++; fb.textContent = '🎉 Správne! (s pomocou)'; }
+    if (remainderMode && hintStage > 0) {
+      hintStage = 2;
+      renderDivisionHelp(true);
+    }
+    const quotientCorrect = val === correctAnswer;
+    const remainderCorrect = remVal === remainder;
+    inp.className = quotientCorrect ? 'correct' : 'wrong';
+    if (remainderMode) remInp.className = remainderCorrect ? 'correct' : 'wrong';
+    if (quotientCorrect && remainderCorrect) {
+      if (answerRevealed) { scoreOkRevealed++; fb.textContent = '✅ Správne, ale odpoveď bola odhalená — 0 bodov.'; }
+      else if (hintUsed) { scoreOkWithHelp++; fb.textContent = '🎉 Správne! (s pomocou) — 1 bod.'; }
       else          { scoreOkFull++;     fb.textContent = '🎉 Výborne! Správna odpoveď!'; }
       fb.className = 'feedback ok';
     } else {
-      inp.className = 'wrong';
-      fb.innerHTML = `🙈 Nesprávne. Správna odpoveď je <b>${correctAnswer}</b>. ${dividend} ÷ ${divisor} = ${correctAnswer}.`;
+      fb.textContent = `🙈 Nesprávne. ${solutionText(true)}.`;
       fb.className = 'feedback err';
-      wrongProblems.push({dividend, divisor});
+      wrongProblems.push({dividend, divisor, remainderMode});
     }
-    document.getElementById('score-ok').textContent    = scoreOkFull + scoreOkWithHelp;
+    document.getElementById('score-ok').textContent    = scoreOkFull + scoreOkWithHelp + scoreOkRevealed;
     document.getElementById('score-tries').textContent = scoreTries;
     updateHud();
-    if (inRetry && retryQueue.length === 0) setTimeout(finishSession, 1500);
+    if (inRetry && retryQueue.length === 0) {
+      clearRetryFinishTimer();
+      retryFinishTimer = setTimeout(finishSession, 1500);
+    }
   }
 
   function updateHud() {
-    const correct = scoreOkFull + scoreOkWithHelp;
+    const correct = scoreOkFull + scoreOkWithHelp + scoreOkRevealed;
     const points  = 2 * scoreOkFull + scoreOkWithHelp;
     document.getElementById('score-ok').textContent     = correct;
     document.getElementById('score-wrong').textContent  = scoreTries - correct;
@@ -637,33 +777,118 @@ function resetMedalsConfirm(){
   }
 
   function showHint() {
-    if (answered) return;
+    if (answered || sessionFinished) return;
+    if (remainderMode && hintStage === 2) return;
     hintUsed = true;
+    if (remainderMode) {
+      hintStage++;
+      const reveal = hintStage === 2;
+      renderDivisionHelp(reveal);
+      if (reveal) {
+        renderNumberLine(true); renderShareGroups(true); renderFactFamily(true); renderTheoryGrid(true);
+      } else {
+        renderTheoryGrid(false, true);
+      }
+      document.getElementById('feedback').textContent = reveal
+        ? '💡 Celý postup nájdeš nižšie. Doplň obe odpovede.'
+        : '💡 Skús najprv návod nižšie. Pomoc znova ukáže celý postup.';
+      document.getElementById('feedback').className = 'feedback';
+      document.getElementById('division-help').scrollIntoView({
+        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+        block: 'start'
+      });
+      return;
+    }
     renderNumberLine(true); renderShareGroups(true); renderFactFamily(true); renderTheoryGrid(true);
     document.getElementById('feedback').textContent = '💡 Pozri sa na zobrazenia nižšie!';
     document.getElementById('feedback').className = 'feedback';
     document.getElementById('answer-input').focus();
   }
 
-  // ── Keyboard shortcuts ────────────────────────────────────────────────────
-  document.getElementById('answer-input').addEventListener('keydown', e => {
-    if (e.key === 'Enter') checkAnswer();
-    else if (e.key === 'n' || e.key === 'N') nextProblem();
-    else if (e.key === 'h' || e.key === 'H') showHint();
-    else if (e.key === 'f' || e.key === 'F') finishSession();
-  });
+  function focusDivisionAnswer() {
+    document.getElementById('answer-input').focus();
+  }
+
+  function renderDivisionHelp(reveal) {
+    const blank = '<span class="help-blank" aria-label="Doplň číslo">□</span>';
+    const q = reveal ? '<span class="help-quotient">' + quotient + '</span>' : blank;
+    const r = reveal ? '<span class="help-remainder">' + remainder + '</span>' : blank;
+    const product = reveal ? divisor * quotient : blank;
+    const next = divisor * (quotient + 1);
+    const table = Array.from({length: 10}, (_, i) => {
+      const multiplier = i + 1;
+      return `<div class="help-table-cell${reveal && multiplier === quotient ? ' active' : ''}">
+        <span>${divisor} × ${multiplier}</span><strong>${divisor * multiplier}</strong>
+      </div>`;
+    }).join('');
+    document.getElementById('division-help-content').innerHTML = `
+      <ol class="help-steps">
+        <li>
+          <h3>Nájdi najväčší násobok ${divisor}, ktorý nepresiahne ${dividend}.</h3>
+          <p class="help-equation">${divisor} × ${q} ${reveal ? '=' : '≤'} ${reveal ? product : dividend}</p>
+          <p>${reveal
+            ? `Ďalší násobok, ${divisor} × ${quotient + 1} = ${next}, je už príliš veľký.`
+            : `Pozri sa na násobilku ${divisor} nižšie. Ďalší násobok už musí byť väčší ako ${dividend}.`}</p>
+        </li>
+        <li>
+          <h3>Odčítaj a&nbsp;zisti, koľko zostalo.</h3>
+          <p class="help-equation">${dividend} − ${product} = ${r}</p>
+        </li>
+        <li>
+          <h3>Skontroluj zvyšok.</h3>
+          <p class="help-equation">${r} &lt; ${divisor}</p>
+          <p>${reveal ? 'Ďalšiu celú skupinu už nevytvoríme.' : 'Zvyšok musí byť menší ako deliteľ.'}</p>
+        </li>
+      </ol>
+      ${reveal ? `<div class="help-result">
+        <p><strong>Výsledok:</strong> ${dividend} ÷ ${divisor} = ${q}, zvyšok ${r}.</p>
+        <p><strong>Kontrola:</strong> ${divisor} × ${q} + ${r} = ${dividend}.</p>
+      </div>` : ''}
+      <h3 class="help-table-title">Násobilka ${divisor}</h3>
+      <div class="help-table">${table}</div>
+      <div class="help-action">
+        ${answered ? '' : `<p>${reveal
+          ? 'Celý postup je odhalený, preto je tento príklad za 0 bodov.'
+          : 'S&nbsp;týmto návodom môžeš získať 1 bod. Odhalenie celého postupu znamená 0 bodov.'}</p>`}
+        <p>${reveal ? 'Teraz doplň výsledok aj zvyšok do príkladu.' : 'Skús doplniť obe odpovede. Ďalšie stlačenie Pomoc ukáže celý postup.'}</p>
+        ${reveal
+          ? '<button type="button" onclick="focusDivisionAnswer()">Doplniť odpoveď ✏️</button>'
+          : '<button type="button" onclick="showHint()">Ukázať celý postup 💡 <small>H</small></button>'}
+      </div>`;
+    document.getElementById('division-help').hidden = false;
+    document.getElementById('btn-hint').disabled = reveal;
+    document.getElementById('btn-hint').title = reveal ? 'Celý postup je už zobrazený.' : 'Ďalšie stlačenie ukáže celý postup — tento príklad bude za 0 bodov.';
+  }
+
+  // ── Keyboard shortcuts (shared math convention; see KEYBOARD_SHORTCUTS.md) ─
   document.addEventListener('keydown', e => {
-    if (e.target === document.getElementById('answer-input')) return;
-    if (e.key === 'Enter') checkAnswer();
-    else if (e.key === 'n' || e.key === 'N') nextProblem();
-    else if (e.key === 'h' || e.key === 'H') showHint();
-    else if (e.key === 'f' || e.key === 'F') finishSession();
+    if (e.repeat || e.isComposing || e.ctrlKey || e.altKey || e.metaKey) return;
+    if (document.getElementById('medals-modal').classList.contains('open')) {
+      if (e.key === 'Escape') { e.preventDefault(); closeMedals(); }
+      return;
+    }
+    if (sessionFinished) return;
+    if (e.key === 'Enter') {
+      // Keep native keyboard activation for buttons and links.
+      if (e.target instanceof Element && e.target.closest('button, a')) return;
+      e.preventDefault();
+      checkAnswer();
+    } else if (e.key === 'n' || e.key === 'N') {
+      e.preventDefault();
+      nextProblem();
+    } else if (e.key === 'h' || e.key === 'H') {
+      e.preventDefault();
+      showHint();
+    } else if (e.key === 'f' || e.key === 'F') {
+      e.preventDefault();
+      finishSession();
+    }
   });
 
   // ── Visualization 2: Rozdeľovanie do skupín ───────────────────────────────
-  // Share `dividend` dots equally into `divisor` groups (rows); how many land in
-  // each group is the answer (`quotient`). Before reveal the dots are an unsorted
-  // grey pile so the answer isn't given away.
+  // Share dividend dots equally into divisor groups (rows).
+  // Each group has quotient dots; leftovers are shown separately in orange.
+  // Before reveal the dots are a grey pile so neither answer is given away.
   function renderShareGroups(reveal) {
     const area = document.getElementById('share-area');
     area.innerHTML = '';
@@ -722,10 +947,24 @@ function resetMedalsConfirm(){
 
     frame.appendChild(grid);
     block.appendChild(frame);
+    if (reveal && remainder > 0) {
+      const leftovers = document.createElement('div');
+      leftovers.className = 'remainder-dots';
+      const label = document.createElement('span');
+      label.textContent = 'Zvyšok ' + remainder + ':';
+      leftovers.appendChild(label);
+      for (let i = 0; i < remainder; i++) {
+        const dot = document.createElement('div');
+        dot.className = 'dot-circle';
+        dot.style.cssText = 'width:' + size + 'px;height:' + size + 'px;background:#f07d3a;';
+        leftovers.appendChild(dot);
+      }
+      block.appendChild(leftovers);
+    }
 
     const res = document.createElement('div');
     res.className = 'dot-res';
-    res.textContent = reveal ? `${dividend} ÷ ${divisor} = ${quotient}` : `${dividend} ÷ ${divisor} = ?`;
+    res.textContent = solutionText(reveal);
     block.appendChild(res);
 
     if (reveal) {
@@ -733,15 +972,15 @@ function resetMedalsConfirm(){
       cap.className = 'dot-res';
       cap.style.color = '#666'; cap.style.fontWeight = '600';
       cap.textContent = `${divisor} ${skPlural(divisor, 'skupina', 'skupiny', 'skupín')} po ${quotient}`;
+      if (remainder > 0) cap.textContent += ', zvyšok ' + remainder;
       block.appendChild(cap);
     }
 
     area.appendChild(block);
   }
 
-  // ── Visualization: Číselná os (backward jumps) ────────────────────────────
-  // Start at `dividend`, hop back `quotient` times by `divisor` to land on 0.
-  // The number of hops is the answer.
+  // ── Visualization: Číselná os (forward groups) ────────────────────────────
+  // Build divisor groups of quotient items from zero, then add the remainder.
   function renderNumberLine(reveal) {
     const nl = document.getElementById('numberline');
     const caption = document.getElementById('nl-caption');
@@ -756,6 +995,9 @@ function resetMedalsConfirm(){
     const step = rawStep <= 1 ? 1 : rawStep <= 2 ? 2 : rawStep <= 5 ? 5 : 10;
     const hi = Math.min(100, Math.max(hi0, Math.ceil(hi0 / step) * step));
 
+    // Keep numbered groups legible when small groups precede a large remainder.
+    // The unrevealed line keeps a fixed minimum so its size gives no answer hint.
+    nl.style.minWidth = (reveal ? Math.max(440, Math.ceil(56 + (hi / quotient) * 34)) : 440) + 'px';
     const W = nl.clientWidth || 660;
     const padL = 28, padR = 28, usable = W - padL - padR;
     const xOf = n => padL + ((n - lo) / (hi - lo)) * usable;
@@ -770,7 +1012,7 @@ function resetMedalsConfirm(){
     }
 
     // a landing point: coloured dot on the line + its value below
-    function point(val, color, bold) {
+    function point(val, color, bold, labelBottom) {
       const dot = document.createElement('div');
       dot.className = 'nl-pt'; dot.style.left = xOf(val) + 'px';
       dot.style.background = color;
@@ -779,36 +1021,51 @@ function resetMedalsConfirm(){
       lbl.className = 'nl-ptlabel'; lbl.style.left = xOf(val) + 'px';
       lbl.style.color = bold ? color : '#6c6e89';
       lbl.textContent = val;
+      if (labelBottom !== undefined) lbl.style.bottom = labelBottom + 'px';
       nl.appendChild(lbl);
     }
 
     if (!reveal) {
-      // show only the start and the target; invite the child to jump back and count
-      point(dividend, '#4a90d9', true);
-      point(0, '#4caf50', true);
+      // The group size is unknown until checking or revealing the answer.
+      point(0, '#4a90d9', true);
+      point(dividend, '#4caf50', true);
       caption.style.color = '#6c6e89';
-      caption.textContent = `Skáč po ${divisor} späť až na 0 a spočítaj skoky.`;
+      caption.textContent = remainderMode
+        ? `Rozdeľ ${dividend} do ${divisor} rovnakých skupín a zisti, čo zostane.`
+        : `Rozdeľ ${dividend} do ${divisor} rovnakých skupín. Koľko bude v každej?`;
       return;
     }
 
-    // quotient hops back, each of size divisor: dividend → … → 0
-    for (let k = 1; k <= quotient; k++) {
-      const from = dividend - divisor * (k - 1);
-      const to   = dividend - divisor * k;
+    // divisor forward jumps, each adding one group's quotient items.
+    for (let k = 1; k <= divisor; k++) {
+      const from = quotient * (k - 1);
+      const to   = quotient * k;
       const color = (k % 2 === 1) ? '#e0497a' : '#00838f';
-      drawJumpArc(nl, xOf(from), xOf(to), k, '−' + divisor, color);
+      drawJumpArc(nl, xOf(from), xOf(to), k, '+' + quotient, color);
     }
 
-    // every landing point with its running value (start blue, 0 green, rest lavender)
-    for (let k = 0; k <= quotient; k++) {
-      const val = dividend - divisor * k;
-      const isStart = k === 0, isEnd = k === quotient;
+    // Show the running totals 0, quotient, 2×quotient, ... before the remainder.
+    for (let k = 0; k <= divisor; k++) {
+      const val = quotient * k;
+      const isStart = k === 0, isEnd = k === divisor;
       const color = isStart ? '#4a90d9' : isEnd ? '#4caf50' : '#7c6cf2';
       point(val, color, isStart || isEnd);
     }
 
+    if (remainder > 0) {
+      const grouped = quotient * divisor;
+      const segment = document.createElement('div');
+      segment.className = 'nl-remainder';
+      segment.style.left = xOf(grouped) + 'px';
+      segment.style.width = (xOf(dividend) - xOf(grouped)) + 'px';
+      nl.appendChild(segment);
+      drawJumpArc(nl, xOf(grouped), xOf(dividend), null, '+' + remainder, '#f07d3a');
+      // Stagger nearby labels when the remainder occupies very little space.
+      point(dividend, '#f07d3a', true, xOf(dividend) - xOf(grouped) < 34 ? 5 : undefined);
+    }
+
     caption.style.color = '#7c6cf2';
-    caption.textContent = `${quotient} ${skPlural(quotient, 'skok', 'skoky', 'skokov')} po ${divisor} → ${dividend} ÷ ${divisor} = ${quotient}`;
+    caption.innerHTML = `${divisor} ${skPlural(divisor, 'skok', 'skoky', 'skokov')} po <span class="help-quotient">${quotient}</span> → <span class="help-quotient">${quotient}</span> × ${divisor}${remainder > 0 ? ' + <span class="help-remainder">' + remainder + '</span>' : ''} = ${dividend}`;
   }
 
   function drawJumpArc(nl, x1, x2, num, subLabel, color) {
@@ -816,7 +1073,7 @@ function resetMedalsConfirm(){
     if (width < 1) return;
     const arcH = Math.min(50, Math.max(22, width * 0.5));
     const arc = document.createElement('div');
-    arc.className = 'nl-arc';
+    arc.className = 'nl-arc ' + (num === null ? 'nl-remainder-arc' : 'nl-group-arc');
     arc.style.left = left + 'px';
     arc.style.width = width + 'px';
     arc.style.height = arcH + 'px';
@@ -826,21 +1083,23 @@ function resetMedalsConfirm(){
 
     const mid = left + width / 2;
 
-    // numbered badge above the arc peak — counting these badges gives the answer
-    const badge = document.createElement('div');
-    badge.className = 'nl-jump-num';
-    badge.style.left = mid + 'px';
-    badge.style.bottom = (58 + arcH + 9) + 'px';
-    badge.style.background = '#7c6cf2';
-    badge.textContent = num;
-    nl.appendChild(badge);
+    // Number full groups; the separate remainder does not count as a group.
+    if (num !== null) {
+      const badge = document.createElement('div');
+      badge.className = 'nl-jump-num';
+      badge.style.left = mid + 'px';
+      badge.style.bottom = (58 + arcH + 9) + 'px';
+      badge.style.background = '#7c6cf2';
+      badge.textContent = num;
+      nl.appendChild(badge);
+    }
 
-    // −divisor tag inside the arc, when there's room so hops don't overlap
-    if (width >= 26) {
+    // Place the remainder label above its arc, including very small remainders.
+    if (width >= 26 || num === null) {
       const sub = document.createElement('div');
-      sub.className = 'nl-sub';
+      sub.className = 'nl-sub' + (num === null ? ' nl-remainder-sub' : '');
       sub.style.left = mid + 'px';
-      sub.style.bottom = (58 + arcH * 0.4) + 'px';
+      sub.style.bottom = (num === null ? 58 + arcH + 30 : 58 + arcH * 0.4) + 'px';
       sub.style.background = color;
       sub.textContent = subLabel;
       nl.appendChild(sub);
@@ -855,7 +1114,13 @@ function resetMedalsConfirm(){
     const D = { v: dividend,             c: 'ff-dividend' };
     const V = { v: divisor,              c: 'ff-divisor'  };
     const Q = { v: reveal ? quotient : '?', c: 'ff-quotient' };
-    const rows = [
+    const R = { v: reveal ? remainder : '?', c: 'ff-remainder' };
+    const rows = remainderMode ? [
+      [V, '×', Q, '+', R, '=', D],
+      [Q, '×', V, '+', R, '=', D],
+      [D, '−', R, '=', V, '×', Q],
+      [D, '÷', V, '=', Q, { v: 'zvyšok', c: 'ff-note' }, R],
+    ] : [
       [V, '×', Q, '=', D],
       [Q, '×', V, '=', D],
       [D, '÷', V, '=', Q],
@@ -882,9 +1147,12 @@ function resetMedalsConfirm(){
   // ── Theory: full 10×10 table ──────────────────────────────────────────────
   // Highlights the cell where divisor × quotient = dividend, so the child sees
   // division uses the same table as multiplication.
-  function renderTheoryGrid(highlight) {
+  function renderTheoryGrid(highlight, guide = false) {
     const grid = document.getElementById('theory-grid');
     grid.innerHTML = '';
+    document.getElementById('theory-caption').textContent = highlight && remainderMode
+      ? `${divisor} × ${quotient} = ${divisor * quotient}. Pripočítame zvyšok ${remainder} → ${dividend}.`
+      : '';
     const cells = [];  // {el, r, c} for hover crosshair
     const lockedR = highlight ? divisor : 0;
     const lockedC = highlight ? quotient : 0;
@@ -906,6 +1174,7 @@ function resetMedalsConfirm(){
 
         const cell = document.createElement('div');
         cell.className = 'tg-cell';
+        if (guide && r === divisor) cell.classList.add('tg-guide-row');
 
         if (r === 0 && c === 0) {
           cell.classList.add('tg-corner');
@@ -975,6 +1244,7 @@ function resetMedalsConfirm(){
       { label: '÷5',  color: '#f9a825', rule: 'Deliteľné piatimi sú čísla končiace na 0 alebo 5.',                     eg: '35 ÷ 5 = 7   ·   20 ÷ 5 = 4' },
       { label: '÷10', color: '#4cc38a', rule: 'Ak číslo končí nulou, pri delení desiatimi tú nulu ubereš.',            eg: '80 ÷ 10 = 8' },
       { label: '↔',   color: '#e0497a', rule: 'Delenie je opak násobenia — odpoveď nájdeš v malej násobilke.',        eg: '56 ÷ 8 = 7, lebo 8 × 7 = 56' },
+      { label: 'zv.', color: '#f07d3a', rule: 'Pri delení so zvyškom zostane menej, ako je deliteľ.',                 eg: '23 ÷ 4 = 5 (zvyšok 3), lebo 4 × 5 + 3 = 23' },
     ];
     const list = document.getElementById('tips-list');
     list.innerHTML = '';
@@ -1007,17 +1277,25 @@ function resetMedalsConfirm(){
   }
 
   // ── Session management ────────────────────────────────────────────────────
+  function clearRetryFinishTimer() {
+    clearTimeout(retryFinishTimer);
+    retryFinishTimer = null;
+  }
+
   function nextProblem() {
-    if (document.getElementById('btn-next').disabled) return;
-    if (inRetry) { if (retryQueue.length > 0) nextRetry(); return; }
+    if (sessionFinished || document.getElementById('btn-next').disabled) return;
+    if (inRetry) { nextRetry(); return; }
     generate(); render();
   }
 
   function retryMistakes() {
+    if (!sessionFinished || wrongProblems.length === 0) return;
+    clearRetryFinishTimer();
+    sessionFinished = false;
     retryQueue = wrongProblems.slice();
     wrongProblems = [];
     inRetry = true;
-    scoreOkFull = 0; scoreOkWithHelp = 0; scoreTries = 0;
+    scoreOkFull = 0; scoreOkWithHelp = 0; scoreOkRevealed = 0; scoreTries = 0;
     updateHud();
     document.getElementById('summary-overlay').classList.remove('visible');
     document.getElementById('retry-total').textContent   = retryQueue.length;
@@ -1030,12 +1308,16 @@ function resetMedalsConfirm(){
     document.getElementById('retry-current').textContent =
       parseInt(document.getElementById('retry-total').textContent) - retryQueue.length + 1;
     const p = retryQueue.shift();
-    dividend = p.dividend; divisor = p.divisor; quotient = dividend / divisor; correctAnswer = quotient;
+    dividend = p.dividend; divisor = p.divisor; remainderMode = p.remainderMode;
+    quotient = Math.floor(dividend / divisor); remainder = dividend % divisor; correctAnswer = quotient;
     render();
   }
 
   function finishSession() {
-    const correct = scoreOkFull + scoreOkWithHelp;
+    clearRetryFinishTimer();
+    if (sessionFinished) return;
+    sessionFinished = true;
+    const correct = scoreOkFull + scoreOkWithHelp + scoreOkRevealed;
     const wrong = scoreTries - correct;
     const points = 2 * scoreOkFull + scoreOkWithHelp;
     const pct   = scoreTries > 0 ? Math.round((points / (2 * scoreTries)) * 100) : 0;
@@ -1054,6 +1336,8 @@ function resetMedalsConfirm(){
     document.getElementById('sum-ok-pts').textContent   = 2 * scoreOkFull;
     document.getElementById('sum-hint-ok').textContent  = scoreOkWithHelp;
     document.getElementById('sum-hint-pts').textContent = scoreOkWithHelp;
+    document.getElementById('sum-revealed').textContent = scoreOkRevealed;
+    document.getElementById('sum-revealed-row').style.display = scoreOkRevealed > 0 ? '' : 'none';
     document.getElementById('sum-wrong').textContent    = wrong;
     document.getElementById('sum-points').textContent   = points;
     document.getElementById('sum-pct').textContent   = scoreTries > 0 ? pct + '%' : '—';
@@ -1062,6 +1346,8 @@ function resetMedalsConfirm(){
     // Medal
     const medal = getMedal(pct, scoreTries);
     const medalEl = document.getElementById('sum-medal');
+    const hintEl = document.getElementById('sum-medal-hint');
+    hintEl.style.display = scoreTries > 0 && scoreTries < 10 ? '' : 'none';
     if (medal) {
       const isNew = saveMedalIfBetter('delenie', medal);
       addMedalCount('delenie', medal);
@@ -1073,15 +1359,16 @@ function resetMedalsConfirm(){
       medalEl.style.display = '';
     } else {
       medalEl.style.display = 'none';
-      const hintEl = document.getElementById('sum-medal-hint');
-      hintEl.style.display = scoreTries > 0 && scoreTries < 10 ? '' : 'none';
     }
     document.getElementById('btn-retry').style.display = wrongProblems.length > 0 ? '' : 'none';
+    applyRemainderMode();
     document.getElementById('summary-overlay').classList.add('visible');
   }
 
   function restartSession() {
-    scoreOkFull = 0; scoreOkWithHelp = 0; scoreTries = 0; wrongProblems = []; retryQueue = []; inRetry = false;
+    clearRetryFinishTimer();
+    sessionFinished = false;
+    scoreOkFull = 0; scoreOkWithHelp = 0; scoreOkRevealed = 0; scoreTries = 0; wrongProblems = []; retryQueue = []; inRetry = false;
     updateHud();
     document.getElementById('retry-banner').style.display = 'none';
     document.getElementById('summary-overlay').classList.remove('visible');
